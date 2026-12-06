@@ -495,10 +495,14 @@ function segmentosCotas() {
   if (Math.abs(dx) > 0.05) {
     const off = estado.offCotaX !== null ? estado.offCotaX : (dt >= 0 ? -0.85 : 0.85);
     segs.push({ tipo: "cotaX", x1: A.x, t1: A.t + off, x2: B.x, t2: A.t + off });
+    const lt = A.t + off + (off < 0 ? -0.5 : 0.35);
+    segs.push({ tipo: "cotaX", x1: (A.x + B.x) / 2, t1: lt, x2: (A.x + B.x) / 2, t2: lt });
   }
   if (Math.abs(dt) > 0.05) {
     const off = estado.offCotaT !== null ? estado.offCotaT : (dx >= 0 ? -0.85 : 0.85);
     segs.push({ tipo: "cotaT", x1: A.x + off, t1: A.t, x2: A.x + off, t2: B.t });
+    const lx = A.x + off + (off < 0 ? -0.55 : 0.55);
+    segs.push({ tipo: "cotaT", x1: lx, t1: (A.t + B.t) / 2, x2: lx, t2: (A.t + B.t) / 2 });
   }
   if (Math.abs(estado.beta) > 0.001) {
     const g = gamma(), beta = estado.beta;
@@ -508,11 +512,15 @@ function segmentosCotas() {
       const off = estado.offCotaXp !== null ? estado.offCotaXp : (dtp >= 0 ? -0.85 : 0.85);
       const c0 = aS(off, 0), c1 = aS(off, dxp);
       segs.push({ tipo: "cotaXp", x1: c0.x, t1: c0.t, x2: c1.x, t2: c1.t });
+      const lp = aS(off + Math.sign(off || -1) * 0.5, dxp / 2);
+      segs.push({ tipo: "cotaXp", x1: lp.x, t1: lp.t, x2: lp.x, t2: lp.t });
     }
     if (Math.abs(dtp) > 0.05) {
       const off = estado.offCotaTp !== null ? estado.offCotaTp : (dxp >= 0 ? -0.85 : 0.85);
       const d0 = aS(0, off), d1 = aS(dtp, off);
       segs.push({ tipo: "cotaTp", x1: d0.x, t1: d0.t, x2: d1.x, t2: d1.t });
+      const lp = aS(dtp / 2, off + Math.sign(off || -1) * 1.0);
+      segs.push({ tipo: "cotaTp", x1: lp.x, t1: lp.t, x2: lp.x, t2: lp.t });
     }
   }
   return segs;
@@ -541,7 +549,7 @@ lienzo.addEventListener("pointerdown", e => {
     dibujar();
     return;
   }
-  const segCerca = segmentosCotas().find(s => distSeg(pxX, pxY, s) < 10);
+  const segCerca = segmentosCotas().find(s => distSeg(pxX, pxY, s) < 16);
   if (segCerca) {
     cotaArrastrada = segCerca.tipo;
     lienzo.setPointerCapture(e.pointerId);
@@ -573,7 +581,7 @@ lienzo.addEventListener("pointermove", e => {
     return;
   }
   if (arrastrando < 0) {
-    lienzo.style.cursor = segmentosCotas().some(s => distSeg(pxX, pxY, s) < 10) ? "move" : "";
+    lienzo.style.cursor = segmentosCotas().some(s => distSeg(pxX, pxY, s) < 16) ? "move" : "";
     return;
   }
   const s = estado.sucesos[arrastrando];
