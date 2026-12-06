@@ -341,11 +341,11 @@ function actualizarLectura() {
   const c = claseDe(s2);
   let extra = "";
   if (c.clase === "tiempo") {
-    extra = `<p class="veredicto info">Un reloj que viaje de ${A.nombre} a ${B.nombre} por el camino recto marcará <strong>${fmt(Math.sqrt(s2))} años</strong> (el tiempo propio). Ningún camino entre ambos sucesos puede marcar más: desviarse resta.</p>`;
+    extra = `<p class="veredicto info"><strong>La clase causal, en detalle — tipo tiempo</strong> (Δs² = ${fmt(s2)} &gt; 0). ${B.nombre} cae <strong>dentro</strong> del cono de luz de ${A.nombre}. Un reloj puede viajar de ${A.nombre} a ${B.nombre} por el camino recto y marcará <strong>${fmt(Math.sqrt(s2))} años</strong> (el tiempo propio); ningún otro camino puede marcar más: desviarse resta. Su orden es el mismo para todo observador — nadie puede hacerlos simultáneos —, pero sí hay un observador, el que se mueve a β = Δx/Δt = ${fmt(dx / dt)}, para el que los dos sucesos ocurren en el mismo sitio.</p>`;
   } else if (c.clase === "espacio") {
-    extra = `<p class="veredicto info">Ningún reloj ni ninguna señal puede ir de ${A.nombre} a ${B.nombre}: están demasiado lejos para el tiempo que los separa. Su orden (cuál va «antes») depende del observador. La distancia propia es <strong>${fmt(Math.sqrt(-s2))} años luz</strong>.</p>`;
+    extra = `<p class="veredicto info"><strong>La clase causal, en detalle — tipo espacio</strong> (Δs² = ${fmt(s2)} &lt; 0). ${B.nombre} cae <strong>fuera</strong> del cono de luz de ${A.nombre}: ningún reloj ni ninguna señal puede ir del uno al otro, así que ninguno puede ser causa del otro. Aquí la raíz del intervalo no es un tiempo, es una distancia: la distancia propia, <strong>${fmt(Math.sqrt(-s2))} años luz</strong>. Su orden depende del observador — hay uno, el que se mueve a β = Δt/Δx = ${fmt(dt / dx)}, para el que los dos ocurren a la vez — y ningún observador los verá en el mismo sitio.</p>`;
   } else {
-    extra = `<p class="veredicto info">Solo un rayo de luz puede unir ${A.nombre} y ${B.nombre}: el intervalo es cero y el tiempo propio del fotón, también.</p>`;
+    extra = `<p class="veredicto info"><strong>La clase causal, en detalle — tipo luz</strong> (Δs² = 0). ${B.nombre} cae <strong>justo sobre</strong> el cono de luz de ${A.nombre}: solo un rayo de luz puede unirlos, y el tiempo propio de ese viaje es cero. Están sobre la frontera misma: ni el orden ni nada de esta pareja se puede negociar.</p>`;
   }
   let caminos = "";
   if (estado.caminos.length) {
