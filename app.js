@@ -121,7 +121,7 @@ function puntaFlecha(x, t, dx, dt, color) {
   const sy = altoUtil() / (VISTA.tMax - VISTA.tMin);
   let vx = dx * sx, vy = -dt * sy;
   const m = Math.hypot(vx, vy); vx /= m; vy /= m;
-  const L = 14, W = 6, cx = px(x), cy = py(t);
+  const L = 16, W = 7, cx = px(x), cy = py(t);
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.moveTo(cx, cy);
@@ -242,17 +242,17 @@ function dibujar() {
     let sT = VISTA.tMax;
     if (b > 0) sT = Math.min(sT, VISTA.xMax / b);
     if (b < 0) sT = Math.min(sT, VISTA.xMin / b);
-    sT *= 0.985;
+    sT *= 0.95;
     puntaFlecha(b * sT, sT, b, 1, PAL.ejeP);
     // Extremo visible del eje x′: donde el rayo (1, β) sale de la vista
     let sX = VISTA.xMax;
     if (b > 0) sX = Math.min(sX, VISTA.tMax / b);
     if (b < 0) sX = Math.min(sX, VISTA.tMin / b);
-    sX *= 0.985;
+    sX *= 0.96;
     puntaFlecha(sX, b * sX, 1, b, PAL.ejeP);
-    ctx.fillStyle = PAL.ejeP; ctx.font = "bold 16px sans-serif";
-    const dxT = px(b * sT) + 34 > lienzo.width - MARGEN.der ? -34 : 8;
-    ctx.fillText("t′", px(b * sT) + dxT, py(sT) + 18);
+    ctx.fillStyle = PAL.ejeP; ctx.font = "bold 17px sans-serif";
+    const dxT = px(b * sT) + 34 > lienzo.width - MARGEN.der ? -40 : 8;
+    ctx.fillText("t′", px(b * sT) + dxT, py(sT) + 22);
     const dyX = py(b * sX) - 26 < MARGEN.arr ? 24 : -10;
     ctx.fillText("x′", px(sX) - 22, py(b * sX) + dyX);
   }
