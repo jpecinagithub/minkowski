@@ -361,7 +361,7 @@ function actualizarLectura() {
       <tr><th>En S′: Δt′ , Δx′</th><td>${fmt(dtp)} años , ${fmt(dxp)} años luz</td></tr>
       <tr><th>Δs² en S</th><td>Δt² − Δx² = ${fmt(Math.abs(dt))}² − ${fmt(Math.abs(dx))}² = ${fmt(dt * dt)} − ${fmt(dx * dx)} = <strong>${fmt(s2)}</strong></td></tr>
       <tr><th>Δs² en S′</th><td>Δt′² − Δx′² = ${fmt(Math.abs(dtp))}² − ${fmt(Math.abs(dxp))}² = ${fmt(dtp * dtp)} − ${fmt(dxp * dxp)} = <strong>${fmt(s2p)}</strong></td></tr>
-      <tr><th>Clase causal</th><td><span class="clase ${c.clase}">${c.txt}</span></td></tr>
+      <tr><th>Clase causal</th><td><span class="clase ${c.clase}">${c.txt}</span> <span class="detalle">${c.clase === "tiempo" ? "un reloj puede viajar de A a B; su orden es el mismo para todos" : c.clase === "espacio" ? "ningún reloj ni señal los une; su orden depende del observador" : "solo un rayo de luz los une"}</span></td></tr>
     </table>
     <p class="veredicto ${Math.abs(s2 - s2p) < 0.02 ? "ok" : "info"}">Las coordenadas cambian con el observador. El intervalo, no: eso es la invarianza.</p>
     ${extra}${caminos}`;
