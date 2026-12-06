@@ -26,7 +26,7 @@ let estado = {
   sucesos: [],          // {nombre, t, x}
   sel: [0, 1],          // índices de la pareja analizada
   caminos: [],          // {nombre, color, puntos:[[t,x],...]}
-  capaEjes: true, capaCono: true, capaSimult: true, capaHiper: true,
+  capaEjes: true, capaCono: true, capaSimult: true, capaHiper: true, capaAcot: true,
   modoAnadir: false
 };
 let siguienteLetra = 0;
@@ -229,6 +229,49 @@ function dibujar() {
     if (estado.beta !== 0) {
       ctx.fillStyle = "#ea580c";
       ctx.fillText("«ahora» de S′ en B", px(VISTA.xMin) + 4, py(B.t + b * (VISTA.xMin - B.x)) - 4);
+    }
+  }
+
+  /* Acotación de la pareja: proyecciones en los ejes y lectura del intervalo */
+  if (estado.capaAcot && A && B && A !== B) {
+    const { dt, dx, s2 } = intervalo(A, B);
+    ctx.strokeStyle = "#8a94a6"; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+    linea(B.x, B.t, B.x, A.t);
+    linea(B.x, B.t, A.x, B.t);
+    ctx.setLineDash([]);
+    ctx.fillStyle = PAL.texto; ctx.font = "bold 12.5px sans-serif";
+    if (Math.abs(dx) > 0.05) {
+      const tCota = A.t + (dt >= 0 ? -0.85 : 0.85);
+      ctx.strokeStyle = PAL.ejeS; ctx.lineWidth = 1.6;
+      linea(A.x, tCota, B.x, tCota);
+      puntaFlecha(B.x, tCota, Math.sign(dx), 0, PAL.ejeS);
+      puntaFlecha(A.x, tCota, -Math.sign(dx), 0, PAL.ejeS);
+      ctx.textAlign = "center";
+      ctx.fillText(`Δx = ${fmt(dx)}`, px((A.x + B.x) / 2), py(tCota) + (dt >= 0 ? 17 : -8));
+      ctx.textAlign = "left";
+    }
+    if (Math.abs(dt) > 0.05) {
+      const xCota = A.x + (dx >= 0 ? -0.85 : 0.85);
+      ctx.strokeStyle = PAL.ejeS; ctx.lineWidth = 1.6;
+      linea(xCota, A.t, xCota, B.t);
+      puntaFlecha(xCota, B.t, 0, Math.sign(dt), PAL.ejeS);
+      puntaFlecha(xCota, A.t, 0, -Math.sign(dt), PAL.ejeS);
+      ctx.save();
+      ctx.translate(px(xCota) + (dx >= 0 ? -7 : 19), py((A.t + B.t) / 2));
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.fillText(`Δt = ${fmt(dt)}`, 0, 0);
+      ctx.restore();
+      ctx.textAlign = "left";
+    }
+    if (s2 > 0.001) {
+      const tInt = A.t + Math.sqrt(s2) * (dt >= 0 ? 1 : -1);
+      ctx.fillStyle = "#16a34a";
+      ctx.beginPath(); ctx.arc(px(A.x), py(tInt), 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = PAL.anillo; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(px(A.x), py(tInt), 5.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "#16a34a"; ctx.font = "bold 12.5px sans-serif";
+      ctx.fillText(`√Δs² = ${fmt(Math.sqrt(s2))}`, px(A.x) + 9, py(tInt) + 4);
     }
   }
 
@@ -435,6 +478,7 @@ document.getElementById("capaEjes").addEventListener("change", e => { estado.cap
 document.getElementById("capaCono").addEventListener("change", e => { estado.capaCono = e.target.checked; dibujar(); });
 document.getElementById("capaSimult").addEventListener("change", e => { estado.capaSimult = e.target.checked; dibujar(); });
 document.getElementById("capaHiper").addEventListener("change", e => { estado.capaHiper = e.target.checked; dibujar(); });
+document.getElementById("capaAcot").addEventListener("change", e => { estado.capaAcot = e.target.checked; dibujar(); });
 document.getElementById("btnAnadir").addEventListener("click", e => {
   estado.modoAnadir = !estado.modoAnadir;
   lienzo.classList.toggle("anadiendo", estado.modoAnadir);
