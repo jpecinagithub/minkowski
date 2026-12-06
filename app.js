@@ -238,11 +238,23 @@ function dibujar() {
     ctx.strokeStyle = PAL.ejeP; ctx.lineWidth = 3.5; ctx.setLineDash([]);
     linea(b * VISTA.tMin, VISTA.tMin, b * VISTA.tMax, VISTA.tMax);   // eje t′
     linea(VISTA.xMin, b * VISTA.xMin, VISTA.xMax, b * VISTA.xMax);   // eje x′
-    puntaFlecha(b * VISTA.tMax, VISTA.tMax, b, 1, PAL.ejeP);
-    puntaFlecha(VISTA.xMax, b * VISTA.xMax, 1, b, PAL.ejeP);
+    // Extremo visible del eje t′: donde el rayo (β, 1) sale de la vista
+    let sT = VISTA.tMax;
+    if (b > 0) sT = Math.min(sT, VISTA.xMax / b);
+    if (b < 0) sT = Math.min(sT, VISTA.xMin / b);
+    sT *= 0.985;
+    puntaFlecha(b * sT, sT, b, 1, PAL.ejeP);
+    // Extremo visible del eje x′: donde el rayo (1, β) sale de la vista
+    let sX = VISTA.xMax;
+    if (b > 0) sX = Math.min(sX, VISTA.tMax / b);
+    if (b < 0) sX = Math.min(sX, VISTA.tMin / b);
+    sX *= 0.985;
+    puntaFlecha(sX, b * sX, 1, b, PAL.ejeP);
     ctx.fillStyle = PAL.ejeP; ctx.font = "bold 16px sans-serif";
-    ctx.fillText("t′", px(b * VISTA.tMax) + 8, py(VISTA.tMax) + 18);
-    ctx.fillText("x′", px(VISTA.xMax) - 22, py(b * VISTA.xMax) - 10);
+    const dxT = px(b * sT) + 34 > lienzo.width - MARGEN.der ? -34 : 8;
+    ctx.fillText("t′", px(b * sT) + dxT, py(sT) + 18);
+    const dyX = py(b * sX) - 26 < MARGEN.arr ? 24 : -10;
+    ctx.fillText("x′", px(sX) - 22, py(b * sX) + dyX);
   }
   ctx.strokeStyle = PAL.ejeS; ctx.lineWidth = 3; ctx.setLineDash([]);
   linea(0, VISTA.tMin, 0, VISTA.tMax);
