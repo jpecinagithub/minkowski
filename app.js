@@ -456,9 +456,10 @@ const IDEAS = [
 ];
 
 const listaIdeas = document.getElementById("listaIdeas");
-IDEAS.forEach(idea => {
+IDEAS.forEach((idea, i) => {
   const div = document.createElement("div");
   div.className = "idea";
+  div.id = "idea-" + (i + 1);
   div.innerHTML = `<h3>${idea.titulo}</h3>${idea.cuerpo}
     <div class="botonera"><button type="button">Verlo en el diagrama</button></div>`;
   div.querySelector("button").addEventListener("click", () => {
@@ -675,6 +676,14 @@ function aplicarTema() {
 document.getElementById("btnTema").addEventListener("click", () => {
   tema = tema === "noche" ? "dia" : "noche";
   aplicarTema();
+});
+
+/* ---------- Menú lateral: resaltar el destino ---------- */
+document.querySelectorAll(".menu-item").forEach(a => {
+  a.addEventListener("click", () => {
+    document.querySelectorAll(".menu-item").forEach(o => o.classList.remove("activo"));
+    a.classList.add("activo");
+  });
 });
 
 /* ---------- Arranque ---------- */
