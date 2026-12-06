@@ -282,6 +282,55 @@ function dibujar() {
     }
   }
 
+  /* La misma acotación sobre los ejes de S′ (naranja), si S′ se mueve */
+  if (estado.capaAcot && A && B && A !== B && Math.abs(estado.beta) > 0.001) {
+    const g = gamma(), beta = estado.beta;
+    const { dt, dx, s2 } = intervalo(A, B);
+    const dtp = g * (dt - beta * dx), dxp = g * (dx - beta * dt);
+    const col = PAL.ejeP;
+    const aS = (tp, xp) => ({ t: A.t + g * (tp + beta * xp), x: A.x + g * (xp + beta * tp) });
+    const Pt = aS(dtp, 0), Px = aS(0, dxp);
+    ctx.strokeStyle = "#8a94a6"; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+    linea(B.x, B.t, Pt.x, Pt.t);
+    linea(B.x, B.t, Px.x, Px.t);
+    ctx.setLineDash([]);
+    ctx.fillStyle = col; ctx.font = "bold 12.5px sans-serif";
+    if (Math.abs(dxp) > 0.05) {
+      const offT = dtp >= 0 ? -0.85 : 0.85;
+      const c0 = aS(offT, 0), c1 = aS(offT, dxp);
+      ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+      linea(c0.x, c0.t, c1.x, c1.t);
+      puntaFlecha(c1.x, c1.t, Math.sign(dxp), Math.sign(dxp) * beta, col);
+      puntaFlecha(c0.x, c0.t, -Math.sign(dxp), -Math.sign(dxp) * beta, col);
+      const mid = aS(offT + (dtp >= 0 ? -0.5 : 0.5), dxp / 2);
+      ctx.textAlign = "center";
+      ctx.fillText(`Δx′ = ${fmt(dxp)}`, px(mid.x), py(mid.t));
+      ctx.textAlign = "left";
+    }
+    if (Math.abs(dtp) > 0.05) {
+      const offX = dxp >= 0 ? -0.85 : 0.85;
+      const d0 = aS(0, offX), d1 = aS(dtp, offX);
+      ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+      linea(d0.x, d0.t, d1.x, d1.t);
+      puntaFlecha(d1.x, d1.t, Math.sign(dtp) * beta, Math.sign(dtp), col);
+      puntaFlecha(d0.x, d0.t, -Math.sign(dtp) * beta, -Math.sign(dtp), col);
+      const mid = aS(dtp / 2, offX + (dxp >= 0 ? -0.55 : 0.55));
+      ctx.textAlign = "center";
+      ctx.fillText(`Δt′ = ${fmt(dtp)}`, px(mid.x), py(mid.t));
+      ctx.textAlign = "left";
+    }
+    if (s2 > 0.001) {
+      const Pi = aS(Math.sqrt(s2) * (dtp >= 0 ? 1 : -1), 0);
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(px(Pi.x), py(Pi.t), 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = PAL.anillo; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(px(Pi.x), py(Pi.t), 5.5, 0, Math.PI * 2); ctx.stroke();
+      const s = Math.sign(beta);
+      ctx.fillStyle = col; ctx.font = "bold 12.5px sans-serif";
+      ctx.fillText(`√Δs² = ${fmt(Math.sqrt(s2))}`, px(Pi.x) + s * 10, py(Pi.t) + Math.abs(beta) * 10 + 6);
+    }
+  }
+
   /* Ejes principales, gruesos y con flecha: primero S′ (naranja), luego S */
   if (estado.capaEjes && estado.beta !== 0) {
     const b = estado.beta;
