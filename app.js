@@ -27,6 +27,7 @@ let estado = {
   sel: [0, 1],          // índices de la pareja analizada
   caminos: [],          // {nombre, color, puntos:[[t,x],...]}
   capaEjes: true, capaCono: true, capaSimult: true, capaHiper: true, capaAcot: true,
+  offCotaX: null, offCotaT: null, offCotaXp: null, offCotaTp: null,
   modoAnadir: false
 };
 let siguienteLetra = 0;
@@ -67,6 +68,7 @@ function claseDe(s2) {
 /* ---------- Escenas ---------- */
 function ponerEscena(nombre) {
   estado.caminos = [];
+  estado.offCotaX = estado.offCotaT = estado.offCotaXp = estado.offCotaTp = null;
   if (nombre === "libre") {
     estado.sucesos = [
       { nombre: "A", t: 0, x: 0 },
@@ -241,23 +243,25 @@ function dibujar() {
     ctx.setLineDash([]);
     ctx.fillStyle = PAL.texto; ctx.font = "bold 12.5px sans-serif";
     if (Math.abs(dx) > 0.05) {
-      const tCota = A.t + (dt >= 0 ? -0.85 : 0.85);
+      const offX = estado.offCotaX !== null ? estado.offCotaX : (dt >= 0 ? -0.85 : 0.85);
+      const tCota = A.t + offX;
       ctx.strokeStyle = PAL.ejeS; ctx.lineWidth = 1.6;
       linea(A.x, tCota, B.x, tCota);
       puntaFlecha(B.x, tCota, Math.sign(dx), 0, PAL.ejeS);
       puntaFlecha(A.x, tCota, -Math.sign(dx), 0, PAL.ejeS);
       ctx.textAlign = "center";
-      ctx.fillText(`Δx = ${fmt(dx)}`, px((A.x + B.x) / 2), py(tCota) + (dt >= 0 ? 17 : -8));
+      ctx.fillText(`Δx = ${fmt(dx)}`, px((A.x + B.x) / 2), py(tCota) + (offX < 0 ? 17 : -8));
       ctx.textAlign = "left";
     }
     if (Math.abs(dt) > 0.05) {
-      const xCota = A.x + (dx >= 0 ? -0.85 : 0.85);
+      const offT = estado.offCotaT !== null ? estado.offCotaT : (dx >= 0 ? -0.85 : 0.85);
+      const xCota = A.x + offT;
       ctx.strokeStyle = PAL.ejeS; ctx.lineWidth = 1.6;
       linea(xCota, A.t, xCota, B.t);
       puntaFlecha(xCota, B.t, 0, Math.sign(dt), PAL.ejeS);
       puntaFlecha(xCota, A.t, 0, -Math.sign(dt), PAL.ejeS);
       ctx.save();
-      ctx.translate(px(xCota) + (dx >= 0 ? -7 : 19), py((A.t + B.t) / 2));
+      ctx.translate(px(xCota) + (offT < 0 ? -7 : 19), py((A.t + B.t) / 2));
       ctx.rotate(-Math.PI / 2);
       ctx.textAlign = "center";
       ctx.fillText(`Δt = ${fmt(dt)}`, 0, 0);
@@ -296,25 +300,25 @@ function dibujar() {
     ctx.setLineDash([]);
     ctx.fillStyle = col; ctx.font = "bold 12.5px sans-serif";
     if (Math.abs(dxp) > 0.05) {
-      const offT = dtp >= 0 ? -0.85 : 0.85;
+      const offT = estado.offCotaXp !== null ? estado.offCotaXp : (dtp >= 0 ? -0.85 : 0.85);
       const c0 = aS(offT, 0), c1 = aS(offT, dxp);
       ctx.strokeStyle = col; ctx.lineWidth = 1.6;
       linea(c0.x, c0.t, c1.x, c1.t);
       puntaFlecha(c1.x, c1.t, Math.sign(dxp), Math.sign(dxp) * beta, col);
       puntaFlecha(c0.x, c0.t, -Math.sign(dxp), -Math.sign(dxp) * beta, col);
-      const mid = aS(offT + (dtp >= 0 ? -0.5 : 0.5), dxp / 2);
+      const mid = aS(offT + Math.sign(offT || -1) * 0.5, dxp / 2);
       ctx.textAlign = "center";
       ctx.fillText(`Δx′ = ${fmt(dxp)}`, px(mid.x), py(mid.t));
       ctx.textAlign = "left";
     }
     if (Math.abs(dtp) > 0.05) {
-      const offX = dxp >= 0 ? -0.85 : 0.85;
+      const offX = estado.offCotaTp !== null ? estado.offCotaTp : (dxp >= 0 ? -0.85 : 0.85);
       const d0 = aS(0, offX), d1 = aS(dtp, offX);
       ctx.strokeStyle = col; ctx.lineWidth = 1.6;
       linea(d0.x, d0.t, d1.x, d1.t);
       puntaFlecha(d1.x, d1.t, Math.sign(dtp) * beta, Math.sign(dtp), col);
       puntaFlecha(d0.x, d0.t, -Math.sign(dtp) * beta, -Math.sign(dtp), col);
-      const mid = aS(dtp / 2, offX + (dxp >= 0 ? -0.95 : 0.95));
+      const mid = aS(dtp / 2, offX + Math.sign(offX || -1) * 1.0);
       ctx.textAlign = "center";
       ctx.fillText(`Δt′ = ${fmt(dtp)}`, px(mid.x), py(mid.t));
       ctx.textAlign = "left";
@@ -328,8 +332,10 @@ function dibujar() {
       const s = Math.sign(beta);
       ctx.fillStyle = col; ctx.font = "bold 12.5px sans-serif";
       if (Math.abs(dxp) < 0.3) {
-        // El punto naranja cae sobre el propio B: el rótulo va debajo para no pisar sus coordenadas
-        ctx.fillText(`√Δs² = ${fmt(Math.sqrt(s2))}`, px(Pi.x) + s * 10, py(Pi.t) + 24);
+        // El punto naranja cae sobre el propio B: el rótulo va abajo a la izquierda, lejos de sus coordenadas
+        ctx.textAlign = "right";
+        ctx.fillText(`√Δs² = ${fmt(Math.sqrt(s2))}`, px(Pi.x) - 8, py(Pi.t) + 22);
+        ctx.textAlign = "left";
       } else {
         ctx.fillText(`√Δs² = ${fmt(Math.sqrt(s2))}`, px(Pi.x) + s * 10, py(Pi.t) + Math.abs(beta) * 10 + 6);
       }
@@ -478,6 +484,50 @@ function posicionEvento(e) {
   const sx = lienzo.width / r.width, sy = lienzo.height / r.height;
   return { pxX: (e.clientX - r.left) * sx, pxY: (e.clientY - r.top) * sy };
 }
+/* Las cotas de la acotación se pueden arrastrar: la proyección no cambia,
+   solo se aleja o se acerca la línea de cota para que no choque con otros elementos */
+let cotaArrastrada = null;
+function segmentosCotas() {
+  const segs = [];
+  const A = estado.sucesos[estado.sel[0]], B = estado.sucesos[estado.sel[1]];
+  if (!estado.capaAcot || !A || !B || A === B) return segs;
+  const { dt, dx } = intervalo(A, B);
+  if (Math.abs(dx) > 0.05) {
+    const off = estado.offCotaX !== null ? estado.offCotaX : (dt >= 0 ? -0.85 : 0.85);
+    segs.push({ tipo: "cotaX", x1: A.x, t1: A.t + off, x2: B.x, t2: A.t + off });
+  }
+  if (Math.abs(dt) > 0.05) {
+    const off = estado.offCotaT !== null ? estado.offCotaT : (dx >= 0 ? -0.85 : 0.85);
+    segs.push({ tipo: "cotaT", x1: A.x + off, t1: A.t, x2: A.x + off, t2: B.t });
+  }
+  if (Math.abs(estado.beta) > 0.001) {
+    const g = gamma(), beta = estado.beta;
+    const dtp = g * (dt - beta * dx), dxp = g * (dx - beta * dt);
+    const aS = (tp, xp) => ({ t: A.t + g * (tp + beta * xp), x: A.x + g * (xp + beta * tp) });
+    if (Math.abs(dxp) > 0.05) {
+      const off = estado.offCotaXp !== null ? estado.offCotaXp : (dtp >= 0 ? -0.85 : 0.85);
+      const c0 = aS(off, 0), c1 = aS(off, dxp);
+      segs.push({ tipo: "cotaXp", x1: c0.x, t1: c0.t, x2: c1.x, t2: c1.t });
+    }
+    if (Math.abs(dtp) > 0.05) {
+      const off = estado.offCotaTp !== null ? estado.offCotaTp : (dxp >= 0 ? -0.85 : 0.85);
+      const d0 = aS(0, off), d1 = aS(dtp, off);
+      segs.push({ tipo: "cotaTp", x1: d0.x, t1: d0.t, x2: d1.x, t2: d1.t });
+    }
+  }
+  return segs;
+}
+function distSeg(pxX, pxY, s) {
+  const ax = px(s.x1), ay = py(s.t1), bx = px(s.x2), by = py(s.t2);
+  const vx = bx - ax, vy = by - ay;
+  const w = Math.max(0, Math.min(1, ((pxX - ax) * vx + (pxY - ay) * vy) / (vx * vx + vy * vy || 1)));
+  return Math.hypot(pxX - (ax + w * vx), pxY - (ay + w * vy));
+}
+function limitarCota(v) {
+  if (Math.abs(v) > 3.4) return 3.4 * Math.sign(v);
+  if (Math.abs(v) < 0.3) return 0.3 * (v < 0 ? -1 : 1);
+  return Math.round(v * 20) / 20;
+}
 lienzo.addEventListener("pointerdown", e => {
   const { pxX, pxY } = posicionEvento(e);
   if (estado.modoAnadir) {
@@ -489,6 +539,12 @@ lienzo.addEventListener("pointerdown", e => {
     lienzo.classList.remove("anadiendo");
     document.getElementById("btnAnadir").classList.remove("activo");
     dibujar();
+    return;
+  }
+  const segCerca = segmentosCotas().find(s => distSeg(pxX, pxY, s) < 10);
+  if (segCerca) {
+    cotaArrastrada = segCerca.tipo;
+    lienzo.setPointerCapture(e.pointerId);
     return;
   }
   let mejor = -1, mejorD = 22;
@@ -504,14 +560,28 @@ lienzo.addEventListener("pointerdown", e => {
   }
 });
 lienzo.addEventListener("pointermove", e => {
-  if (arrastrando < 0) return;
   const { pxX, pxY } = posicionEvento(e);
+  if (cotaArrastrada) {
+    const A = estado.sucesos[estado.sel[0]];
+    const mx = datoX(pxX), mt = datoT(pxY);
+    const g = gamma(), beta = estado.beta;
+    if (cotaArrastrada === "cotaX") estado.offCotaX = limitarCota(mt - A.t);
+    else if (cotaArrastrada === "cotaT") estado.offCotaT = limitarCota(mx - A.x);
+    else if (cotaArrastrada === "cotaXp") estado.offCotaXp = limitarCota(g * ((mt - A.t) - beta * (mx - A.x)));
+    else if (cotaArrastrada === "cotaTp") estado.offCotaTp = limitarCota(g * ((mx - A.x) - beta * (mt - A.t)));
+    dibujar();
+    return;
+  }
+  if (arrastrando < 0) {
+    lienzo.style.cursor = segmentosCotas().some(s => distSeg(pxX, pxY, s) < 10) ? "move" : "";
+    return;
+  }
   const s = estado.sucesos[arrastrando];
   s.t = Math.round(Math.min(12.2, Math.max(-1.4, datoT(pxY))) * 10) / 10;
   s.x = Math.round(Math.min(8.9, Math.max(-8.9, datoX(pxX))) * 10) / 10;
   dibujar();
 });
-lienzo.addEventListener("pointerup", () => { arrastrando = -1; });
+lienzo.addEventListener("pointerup", () => { arrastrando = -1; cotaArrastrada = null; });
 
 /* ---------- Controles ---------- */
 const betaInput = document.getElementById("beta");
