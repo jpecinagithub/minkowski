@@ -115,3 +115,35 @@ footer{
   max-width:1060px; margin:0 auto; padding:0 20px 34px; color:var(--suave);
   font-size:.92rem;
 }
+
+/* ---------- Botón día / noche ---------- */
+.cabecera{position:relative}
+.tema-btn{
+  position:absolute; top:38px; right:20px;
+  border-radius:999px; padding:8px 16px; font-weight:600;
+  background:#fff; box-shadow:0 1px 3px rgba(60,50,20,.12);
+}
+@media (max-width:640px){ .tema-btn{position:static; margin-bottom:10px} }
+
+/* ---------- Modo noche ---------- */
+body.noche{
+  --tinta:#e8ecf3;
+  --suave:#9aa7ba;
+  --fondo:#0d1117;
+  --tarjeta:#141a24;
+  --borde:#2a3345;
+}
+body.noche .lema{background:#26220f; border-color:#4a3f14}
+body.noche .formula{background:#232c3d}
+body.noche .lienzo-contenedor{background:#12161f}
+body.noche .panel,body.noche .idea,body.noche .ejercicio,body.noche .pregunta{background:#171d29}
+body.noche button{background:#1c2431; color:var(--tinta); border-color:#39445a}
+body.noche button:hover{background:#242f42}
+body.noche button.activo{background:var(--azul); border-color:var(--azul); color:#fff}
+body.noche button.comprobar{background:#e8ecf3; color:#141a24; border-color:#e8ecf3}
+body.noche .tema-btn{background:#1c2431}
+body.noche .idea .clave{background:#26220f; border-left-color:#d9b62a}
+body.noche .lectura th,body.noche .lectura td{border-bottom-color:#2a3345}
+body.noche .ejercicio input[type=number]{background:#12161f; color:var(--tinta); border-color:#39445a}
+body.noche .pregunta .opciones button.bien{background:#14532d}
+body.noche .pregunta .opciones button.mal{background:#5b1a1a}

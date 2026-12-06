@@ -32,6 +32,19 @@ let estado = {
 let siguienteLetra = 0;
 const LETRAS = "ABCDEFGH";
 
+/* ---------- Tema día / noche ---------- */
+const PALETAS = {
+  dia:   { fondo: "#fffef9", rejilla: "#eee7d2", eje: "#9aa7ba", conoGuia: "#f0d98c",
+           conoFill: "rgba(202,138,4,.10)", cono: "#ca8a04", texto: "#1a2332",
+           suave: "#5b6b82", anillo: "#1a2332", tick: "#ffffff", simultS: "#2563eb" },
+  noche: { fondo: "#12161f", rejilla: "#232b3a", eje: "#5b6b82", conoGuia: "#8a6d2f",
+           conoFill: "rgba(224,169,46,.14)", cono: "#e0a92e", texto: "#e8ecf3",
+           suave: "#9aa7ba", anillo: "#e8ecf3", tick: "#12161f", simultS: "#6ea8ff" }
+};
+let tema = "dia";
+try { if (localStorage.getItem("minkowski-tema") === "noche") tema = "noche"; } catch (e) {}
+let PAL = PALETAS[tema];
+
 function gamma() { const b = estado.beta; return 1 / Math.sqrt(1 - b * b); }
 function lorentz(t, x) {
   const g = gamma(), b = estado.beta;
@@ -103,7 +116,7 @@ function recortar() {
 
 function dibujar() {
   ctx.clearRect(0, 0, lienzo.width, lienzo.height);
-  ctx.fillStyle = "#fffef9";
+  ctx.fillStyle = PAL.fondo;
   ctx.fillRect(0, 0, lienzo.width, lienzo.height);
   ctx.save();
   recortar();
@@ -111,16 +124,16 @@ function dibujar() {
   /* Rejilla de S */
   ctx.lineWidth = 1;
   for (let x = Math.ceil(VISTA.xMin); x <= VISTA.xMax; x++) {
-    ctx.strokeStyle = x === 0 ? "#9aa7ba" : "#eee7d2";
+    ctx.strokeStyle = x === 0 ? PAL.eje : PAL.rejilla;
     linea(x, VISTA.tMin, x, VISTA.tMax);
   }
   for (let t = Math.ceil(VISTA.tMin); t <= VISTA.tMax; t++) {
-    ctx.strokeStyle = t === 0 ? "#9aa7ba" : "#eee7d2";
+    ctx.strokeStyle = t === 0 ? PAL.eje : PAL.rejilla;
     linea(VISTA.xMin, t, VISTA.xMax, t);
   }
 
   /* Cono de luz desde el origen (guía permanente, muy tenue) */
-  ctx.strokeStyle = "#f0d98c"; ctx.lineWidth = 1.5;
+  ctx.strokeStyle = PAL.conoGuia; ctx.lineWidth = 1.5;
   linea(0, 0, VISTA.tMax, VISTA.tMax);
   linea(0, 0, -VISTA.tMax, VISTA.tMax);
 
@@ -148,13 +161,13 @@ function dibujar() {
 
   /* Cono de luz del suceso A seleccionado */
   if (estado.capaCono && A) {
-    ctx.fillStyle = "rgba(202,138,4,.10)";
+    ctx.fillStyle = PAL.conoFill;
     ctx.beginPath();
     ctx.moveTo(px(A.x), py(A.t));
     ctx.lineTo(px(A.x + (VISTA.tMax - A.t)), py(VISTA.tMax));
     ctx.lineTo(px(A.x - (VISTA.tMax - A.t)), py(VISTA.tMax));
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "#ca8a04"; ctx.lineWidth = 1.6;
+    ctx.strokeStyle = PAL.cono; ctx.lineWidth = 1.6;
     linea(A.x, A.t, A.x + (VISTA.tMax - A.t), VISTA.tMax);
     linea(A.x, A.t, A.x - (VISTA.tMax - A.t), VISTA.tMax);
     linea(A.x, A.t, A.x - (A.t - VISTA.tMin), VISTA.tMin);
@@ -202,7 +215,7 @@ function dibujar() {
     const b = estado.beta;
     linea(VISTA.xMin, B.t + b * (VISTA.xMin - B.x), VISTA.xMax, B.t + b * (VISTA.xMax - B.x));
     ctx.setLineDash([]);
-    ctx.fillStyle = "#2563eb"; ctx.font = "12px sans-serif";
+    ctx.fillStyle = PAL.simultS; ctx.font = "12px sans-serif";
     ctx.fillText("«ahora» de S en B", px(VISTA.xMin) + 4, py(B.t) - 4);
     if (estado.beta !== 0) {
       ctx.fillStyle = "#ea580c";
@@ -226,7 +239,7 @@ function dibujar() {
       for (let k = 1; k <= enteros; k++) {
         const f = k / propio;
         const t = t1 + (t2 - t1) * f, x = x1 + (x2 - x1) * f;
-        ctx.fillStyle = "#fff";
+        ctx.fillStyle = PAL.tick;
         ctx.beginPath(); ctx.arc(px(x), py(t), 4.4, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = cam.color; ctx.lineWidth = 2; ctx.stroke();
       }
@@ -239,22 +252,22 @@ function dibujar() {
     ctx.fillStyle = COLORES[i % COLORES.length];
     ctx.beginPath(); ctx.arc(px(s.x), py(s.t), esSel ? 8 : 6.5, 0, Math.PI * 2); ctx.fill();
     if (esSel) {
-      ctx.strokeStyle = "#1a2332"; ctx.lineWidth = 2;
+      ctx.strokeStyle = PAL.anillo; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(px(s.x), py(s.t), 11.5, 0, Math.PI * 2); ctx.stroke();
     }
-    ctx.fillStyle = "#1a2332"; ctx.font = "bold 14px sans-serif";
+    ctx.fillStyle = PAL.texto; ctx.font = "bold 14px sans-serif";
     ctx.fillText(s.nombre, px(s.x) + 10, py(s.t) - 8);
-    ctx.font = "11.5px sans-serif"; ctx.fillStyle = "#5b6b82";
+    ctx.font = "11.5px sans-serif"; ctx.fillStyle = PAL.suave;
     ctx.fillText(`(${fmt(s.t, 1)} , ${fmt(s.x, 1)})`, px(s.x) + 10, py(s.t) + 8);
   });
 
   ctx.restore();
 
   /* Etiquetas de ejes */
-  ctx.fillStyle = "#1a2332"; ctx.font = "bold 14px sans-serif";
+  ctx.fillStyle = PAL.texto; ctx.font = "bold 14px sans-serif";
   ctx.fillText("t (años)", 8, MARGEN.arr + 4);
   ctx.fillText("x (años luz)", lienzo.width - 108, lienzo.height - 8);
-  ctx.font = "11px sans-serif"; ctx.fillStyle = "#5b6b82";
+  ctx.font = "11px sans-serif"; ctx.fillStyle = PAL.suave;
   for (let x = -8; x <= 8; x += 2) ctx.fillText(String(x), px(x) - 3, lienzo.height - 18);
   for (let t = 0; t <= 12; t += 2) ctx.fillText(String(t), 22, py(t) + 4);
 
@@ -650,5 +663,20 @@ TEST.forEach(preg => {
   listaTest.appendChild(div);
 });
 
+/* ---------- Tema: botón día / noche ---------- */
+function aplicarTema() {
+  PAL = PALETAS[tema];
+  if (document.body) document.body.classList.toggle("noche", tema === "noche");
+  const b = document.getElementById("btnTema");
+  if (b) b.textContent = tema === "noche" ? "☀ Modo día" : "☾ Modo noche";
+  try { localStorage.setItem("minkowski-tema", tema); } catch (e) {}
+  dibujar();
+}
+document.getElementById("btnTema").addEventListener("click", () => {
+  tema = tema === "noche" ? "dia" : "noche";
+  aplicarTema();
+});
+
 /* ---------- Arranque ---------- */
+aplicarTema();
 ponerEscena("gemelos");
