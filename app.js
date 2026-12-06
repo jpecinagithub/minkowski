@@ -359,8 +359,8 @@ function actualizarLectura() {
       <tr><th>Pareja</th><td>${A.nombre} → ${B.nombre}</td></tr>
       <tr><th>En S: Δt , Δx</th><td>${fmt(dt)} años , ${fmt(dx)} años luz</td></tr>
       <tr><th>En S′: Δt′ , Δx′</th><td>${fmt(dtp)} años , ${fmt(dxp)} años luz</td></tr>
-      <tr><th>Δs² en S</th><td><strong>${fmt(s2)}</strong></td></tr>
-      <tr><th>Δs² en S′</th><td><strong>${fmt(s2p)}</strong></td></tr>
+      <tr><th>Δs² en S</th><td>Δt² − Δx² = ${fmt(Math.abs(dt))}² − ${fmt(Math.abs(dx))}² = ${fmt(dt * dt)} − ${fmt(dx * dx)} = <strong>${fmt(s2)}</strong></td></tr>
+      <tr><th>Δs² en S′</th><td>Δt′² − Δx′² = ${fmt(Math.abs(dtp))}² − ${fmt(Math.abs(dxp))}² = ${fmt(dtp * dtp)} − ${fmt(dxp * dxp)} = <strong>${fmt(s2p)}</strong></td></tr>
       <tr><th>Clase causal</th><td><span class="clase ${c.clase}">${c.txt}</span></td></tr>
     </table>
     <p class="veredicto ${Math.abs(s2 - s2p) < 0.02 ? "ok" : "info"}">Las coordenadas cambian con el observador. El intervalo, no: eso es la invarianza.</p>

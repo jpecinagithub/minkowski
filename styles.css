@@ -274,6 +274,7 @@ body.noche .menu-item.activo{background:#232c3d}
 .columna-der .lectura h4{margin:9px 0 4px; font-size:.92rem}
 .columna-der .veredicto{padding:7px 9px; font-size:.87rem; margin-top:7px; line-height:1.45}
 .columna-der .caminos li, .columna-der .lectura li{margin:2px 0}
+.detalle{font-size:.8rem; color:var(--suave); line-height:1.4}
 body.noche .chat-cabecera{background:#232c3d}
 body.noche .chat-chip{background:#232c3d; border-color:#33405c}
 body.noche .chat-msg.bot{background:#242f42}
