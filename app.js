@@ -314,7 +314,7 @@ function dibujar() {
       linea(d0.x, d0.t, d1.x, d1.t);
       puntaFlecha(d1.x, d1.t, Math.sign(dtp) * beta, Math.sign(dtp), col);
       puntaFlecha(d0.x, d0.t, -Math.sign(dtp) * beta, -Math.sign(dtp), col);
-      const mid = aS(dtp / 2, offX + (dxp >= 0 ? -0.55 : 0.55));
+      const mid = aS(dtp / 2, offX + (dxp >= 0 ? -0.95 : 0.95));
       ctx.textAlign = "center";
       ctx.fillText(`Δt′ = ${fmt(dtp)}`, px(mid.x), py(mid.t));
       ctx.textAlign = "left";
@@ -327,7 +327,12 @@ function dibujar() {
       ctx.beginPath(); ctx.arc(px(Pi.x), py(Pi.t), 5.5, 0, Math.PI * 2); ctx.stroke();
       const s = Math.sign(beta);
       ctx.fillStyle = col; ctx.font = "bold 12.5px sans-serif";
-      ctx.fillText(`√Δs² = ${fmt(Math.sqrt(s2))}`, px(Pi.x) + s * 10, py(Pi.t) + Math.abs(beta) * 10 + 6);
+      if (Math.abs(dxp) < 0.3) {
+        // El punto naranja cae sobre el propio B: el rótulo va debajo para no pisar sus coordenadas
+        ctx.fillText(`√Δs² = ${fmt(Math.sqrt(s2))}`, px(Pi.x) + s * 10, py(Pi.t) + 24);
+      } else {
+        ctx.fillText(`√Δs² = ${fmt(Math.sqrt(s2))}`, px(Pi.x) + s * 10, py(Pi.t) + Math.abs(beta) * 10 + 6);
+      }
     }
   }
 
