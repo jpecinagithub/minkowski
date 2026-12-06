@@ -17,6 +17,17 @@ Web app educativa, sencilla y sin dependencias, para entender los **diagramas de
   6. Los gemelos: contar marcas, no medir papel
 - **Seis ejercicios prácticos con autocorrección** sobre el propio diagrama (cazar un intervalo, ponerse en el marco del viajero, colocarse sobre el cono, pares tipo espacio, los gemelos con números y la simultaneidad que se rompe).
 - **Test final** de cinco preguntas con explicación.
+- **Chatbot «Pregúntale a Kervyn»**: tutor socrático del propio laboratorio que responde en directo con Kervyn-Pro.
+
+## El chatbot y su intermediario
+
+La API de Kervyn (https://api.kervyn.ai/v1) no admite llamadas directas desde el navegador (no envía cabeceras CORS), así que el chat llama a un **intermediario** — `api/kervyn.js`, una función serverless de Vercel — que guarda la clave en el servidor (variable de entorno `KERVYN_API_KEY`), nunca en el código público.
+
+Para activarlo, una sola vez:
+
+1. Importa este repo en Vercel (vercel.com/new → minkowski).
+2. En el proyecto de Vercel: Settings → Environment Variables → `KERVYN_API_KEY` = tu clave de Kervyn → Redeploy.
+3. Si la app se visita desde GitHub Pages, abre en el chat ⚙ Ajustes y pon la dirección del intermediario (p. ej. `https://minkowski.vercel.app/api/kervyn`); queda guardada en el navegador. Desde el propio despliegue de Vercel no hace falta: usa `/api/kervyn` por defecto.
 
 ## Cómo ejecutarla
 
