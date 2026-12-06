@@ -531,9 +531,9 @@ function distSeg(pxX, pxY, s) {
   const w = Math.max(0, Math.min(1, ((pxX - ax) * vx + (pxY - ay) * vy) / (vx * vx + vy * vy || 1)));
   return Math.hypot(pxX - (ax + w * vx), pxY - (ay + w * vy));
 }
-function limitarCota(v) {
-  if (Math.abs(v) > 3.4) return 3.4 * Math.sign(v);
-  if (Math.abs(v) < 0.3) return 0.3 * (v < 0 ? -1 : 1);
+function limitarCota(v, lo, hi) {
+  v = Math.max(lo, Math.min(hi, v));
+  if (Math.abs(v) < 0.3) v = 0.3 * (v < 0 ? -1 : 1);
   return Math.round(v * 20) / 20;
 }
 lienzo.addEventListener("pointerdown", e => {
@@ -573,10 +573,10 @@ lienzo.addEventListener("pointermove", e => {
     const A = estado.sucesos[estado.sel[0]];
     const mx = datoX(pxX), mt = datoT(pxY);
     const g = gamma(), beta = estado.beta;
-    if (cotaArrastrada === "cotaX") estado.offCotaX = limitarCota(mt - A.t);
-    else if (cotaArrastrada === "cotaT") estado.offCotaT = limitarCota(mx - A.x);
-    else if (cotaArrastrada === "cotaXp") estado.offCotaXp = limitarCota(g * ((mt - A.t) - beta * (mx - A.x)));
-    else if (cotaArrastrada === "cotaTp") estado.offCotaTp = limitarCota(g * ((mx - A.x) - beta * (mt - A.t)));
+    if (cotaArrastrada === "cotaX") estado.offCotaX = limitarCota(mt - A.t, VISTA.tMin + 0.6 - A.t, VISTA.tMax - 0.35 - A.t);
+    else if (cotaArrastrada === "cotaT") estado.offCotaT = limitarCota(mx - A.x, VISTA.xMin + 1.0 - A.x, VISTA.xMax - 1.0 - A.x);
+    else if (cotaArrastrada === "cotaXp") estado.offCotaXp = limitarCota(g * ((mt - A.t) - beta * (mx - A.x)), -2.2, 2.2);
+    else if (cotaArrastrada === "cotaTp") estado.offCotaTp = limitarCota(g * ((mx - A.x) - beta * (mt - A.t)), -2.2, 2.2);
     dibujar();
     return;
   }
