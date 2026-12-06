@@ -1,0 +1,117 @@
+:root{
+  --tinta:#1a2332;
+  --suave:#5b6b82;
+  --fondo:#f4f1ea;
+  --tarjeta:#fffdf8;
+  --borde:#ddd5c3;
+  --azul:#2563eb;
+  --naranja:#ea580c;
+  --rojo:#dc2626;
+  --verde:#16a34a;
+  --morado:#7c3aed;
+  --ok:#15803d;
+  --mal:#b91c1c;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--fondo); color:var(--tinta);
+  font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.55; font-size:17px;
+}
+.cabecera{
+  max-width:1060px; margin:0 auto; padding:34px 20px 6px;
+}
+.cabecera h1{font-size:2rem; margin:0 0 6px; letter-spacing:-.5px}
+.subtitulo{font-size:1.1rem; color:var(--tinta); margin:0 0 10px; max-width:46em}
+.lema{
+  background:#fdf6e0; border:1px solid #eadfae; border-radius:10px;
+  padding:10px 14px; max-width:52em; font-size:.98rem;
+}
+.formula{
+  font-family:Georgia,"Times New Roman",serif; font-style:italic;
+  background:#eef2ff; padding:0 6px; border-radius:5px; white-space:nowrap;
+}
+main{max-width:1060px; margin:0 auto; padding:10px 20px 30px}
+.tarjeta{
+  background:var(--tarjeta); border:1px solid var(--borde); border-radius:14px;
+  padding:20px 22px; margin:18px 0; box-shadow:0 1px 3px rgba(60,50,20,.06);
+}
+.tarjeta h2{margin:2px 0 8px; font-size:1.45rem}
+.tarjeta h3{margin:16px 0 6px; font-size:1.02rem}
+.intro{color:var(--suave); margin:0 0 12px; max-width:52em}
+.lienzo-contenedor{
+  border:1px solid var(--borde); border-radius:10px; overflow:hidden;
+  background:#fffef9;
+}
+canvas{display:block; width:100%; height:auto; touch-action:none; cursor:grab}
+canvas.anadiendo{cursor:crosshair}
+.paneles{
+  display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:16px;
+}
+@media (max-width:760px){ .paneles{grid-template-columns:1fr} }
+.panel{
+  border:1px solid var(--borde); border-radius:10px; padding:6px 16px 14px;
+  background:#fffef9;
+}
+.panel h3:first-child{margin-top:10px}
+.botonera{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 4px}
+button{
+  font:inherit; font-size:.92rem; padding:7px 13px; border-radius:8px;
+  border:1px solid #c9c0a8; background:#fff; color:var(--tinta); cursor:pointer;
+}
+button:hover{background:#f3efe2}
+button.activo{background:var(--azul); border-color:var(--azul); color:#fff}
+button.comprobar{background:var(--tinta); color:#fff; border-color:var(--tinta)}
+button.comprobar:hover{background:#2c3a52}
+.control{display:block; margin:8px 0}
+.control input[type=range]{width:100%; margin-top:6px; accent-color:var(--naranja)}
+.dato{margin:4px 0}
+.capa{display:block; margin:5px 0; font-size:.95rem; cursor:pointer}
+.capa input{accent-color:var(--azul); margin-right:6px}
+.ayuda{color:var(--suave); font-size:.9rem}
+.lectura table{border-collapse:collapse; width:100%; font-size:.95rem}
+.lectura th,.lectura td{
+  text-align:left; padding:5px 8px; border-bottom:1px solid #eee5cf;
+  font-variant-numeric:tabular-nums;
+}
+.lectura th{color:var(--suave); font-weight:600; width:44%}
+.clase{
+  display:inline-block; padding:2px 10px; border-radius:999px; color:#fff;
+  font-size:.85rem; font-weight:600;
+}
+.clase.tiempo{background:var(--azul)}
+.clase.luz{background:#ca8a04}
+.clase.espacio{background:var(--morado)}
+.veredicto{font-weight:700; margin-top:10px}
+.veredicto.ok{color:var(--ok)}
+.veredicto.info{color:var(--suave); font-weight:400}
+
+/* Ideas y ejercicios */
+.idea,.ejercicio,.pregunta{
+  border:1px solid var(--borde); border-radius:10px; padding:14px 18px;
+  margin:12px 0; background:#fffef9;
+}
+.idea h3,.ejercicio h3,.pregunta h3{margin:0 0 6px; font-size:1.08rem}
+.idea p,.ejercicio p,.pregunta p{margin:6px 0; max-width:56em}
+.idea .clave{
+  background:#fdf6e0; border-left:4px solid #d9b62a; padding:8px 12px;
+  border-radius:0 8px 8px 0;
+}
+.ejercicio .retro{margin-top:8px; font-weight:600; min-height:1.4em}
+.ejercicio .retro.ok{color:var(--ok)}
+.ejercicio .retro.mal{color:var(--mal)}
+.ejercicio input[type=number]{
+  font:inherit; width:110px; padding:6px 8px; border:1px solid #c9c0a8;
+  border-radius:8px; margin:2px 6px 2px 2px;
+}
+.marcador{font-size:1.05rem}
+.pregunta .opciones{display:flex; flex-direction:column; gap:7px; margin-top:8px}
+.pregunta .opciones button{text-align:left}
+.pregunta .opciones button.bien{background:#dcfce7; border-color:var(--ok)}
+.pregunta .opciones button.mal{background:#fee2e2; border-color:var(--mal)}
+.pregunta .explicacion{color:var(--suave); margin-top:8px; display:none}
+footer{
+  max-width:1060px; margin:0 auto; padding:0 20px 34px; color:var(--suave);
+  font-size:.92rem;
+}

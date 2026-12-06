@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minkowski · Aprende la geometría del espaciotiempo</title>
+<meta name="description" content="Web app educativa e interactiva para entender los diagramas de Minkowski: sucesos, conos de luz, el intervalo invariante, la simultaneidad y la paradoja de los gemelos. Con sandbox y ejercicios autocorregidos.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="cabecera">
+  <h1>La geometría de Minkowski</h1>
+  <p class="subtitulo">Un laboratorio sencillo para <strong>ver</strong> el espaciotiempo: sucesos, conos de luz, el intervalo que no cambia y el tiempo que depende del camino.</p>
+  <p class="lema">Regla de oro de este laboratorio: en este papel <em>no se miden longitudes con la regla de Euclides</em>. Se cuentan marcas y se calcula el intervalo: <span class="formula">Δs² = Δt² − Δx²</span>.</p>
+</header>
+
+<main>
+
+  <!-- ============ SANDBOX ============ -->
+  <section class="tarjeta" id="sandbox">
+    <h2>El sandbox: el diagrama</h2>
+    <p class="intro">El eje horizontal es el espacio <strong>x</strong> (en años luz) y el vertical es el tiempo <strong>t</strong> (en años). Con las unidades así casadas, la luz viaja a 45°. Arrastra los sucesos con el ratón o el dedo y observa qué cambia… y qué no.</p>
+
+    <div class="lienzo-contenedor">
+      <canvas id="lienzo" width="860" height="640" aria-label="Diagrama de Minkowski interactivo"></canvas>
+    </div>
+
+    <div class="paneles">
+      <div class="panel">
+        <h3>Escenas guiadas</h3>
+        <div class="botonera" id="escenas">
+          <button data-escena="libre">Libre: dos sucesos</button>
+          <button data-escena="cono">El cono de luz</button>
+          <button data-escena="simultaneidad">La simultaneidad</button>
+          <button data-escena="gemelos">Los gemelos</button>
+        </div>
+
+        <h3>El otro observador (marco S′)</h3>
+        <label class="control">
+          <span>Velocidad β = v/c: <strong id="betaValor">0,00</strong></span>
+          <input type="range" id="beta" min="-0.95" max="0.95" step="0.01" value="0">
+        </label>
+        <div class="botonera">
+          <button data-beta="0">β = 0</button>
+          <button data-beta="0.6">β = 0,6</button>
+          <button data-beta="0.8">β = 0,8</button>
+        </div>
+        <p class="dato">Factor γ: <strong id="gammaValor">1,000</strong></p>
+
+        <h3>Capas del dibujo</h3>
+        <label class="capa"><input type="checkbox" id="capaEjes" checked> Ejes y rejilla de S′ (naranja)</label>
+        <label class="capa"><input type="checkbox" id="capaCono" checked> Cono de luz del suceso seleccionado</label>
+        <label class="capa"><input type="checkbox" id="capaSimult" checked> Líneas de simultaneidad (S y S′)</label>
+        <label class="capa"><input type="checkbox" id="capaHiper" checked> Hipérbola del intervalo constante</label>
+
+        <h3>Sucesos</h3>
+        <div class="botonera">
+          <button id="btnAnadir">Añadir suceso (clic en el papel)</button>
+          <button id="btnBorrar">Borrar el seleccionado</button>
+        </div>
+        <p class="ayuda">Toca un suceso para seleccionarlo. La pareja seleccionada es la que se analiza a la derecha. Arrastra para mover.</p>
+      </div>
+
+      <div class="panel lectura" id="lectura" aria-live="polite">
+        <h3>Lectura de la pareja seleccionada</h3>
+        <div id="lecturaCuerpo"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ IDEAS ============ -->
+  <section class="tarjeta" id="ideas">
+    <h2>Las ideas fundamentales</h2>
+    <p class="intro">Seis ideas, en orden. Cada una se apoya en la anterior. Léelas despacio y pulsa «Verlo en el diagrama» para tocarla con las manos en el sandbox.</p>
+    <div id="listaIdeas"></div>
+  </section>
+
+  <!-- ============ EJERCICIOS ============ -->
+  <section class="tarjeta" id="ejercicios">
+    <h2>Ejercicios prácticos (con autocorrección)</h2>
+    <p class="intro">Nada de fiarte de la intuición euclídea: cada ejercicio se comprueba con el propio diagrama. Carga el ejercicio, haz el trabajo y pulsa «Comprobar».</p>
+    <div id="listaEjercicios"></div>
+    <p class="marcador">Ejercicios superados: <strong id="marcador">0 / 6</strong></p>
+  </section>
+
+  <!-- ============ TEST ============ -->
+  <section class="tarjeta" id="test">
+    <h2>Test final: ¿lo has entendido?</h2>
+    <p class="intro">Cinco preguntas. Si fallas alguna, la explicación te dice a qué idea volver.</p>
+    <div id="listaTest"></div>
+    <p class="marcador">Aciertos: <strong id="marcadorTest">0 / 5</strong></p>
+  </section>
+
+  <section class="tarjeta cierre">
+    <h2>La idea que lo sostiene todo</h2>
+    <p>Euclides suponía la invarianza sin decirla: movía figuras por el papel y daba por hecho que no cambiaban. Minkowski hizo lo contrario: puso la invarianza en el frontispicio. Su geometría se define por una sola pregunta — <strong>¿qué no cambia cuando cambia el observador?</strong> — y la respuesta es el intervalo. Las coordenadas son etiquetas negociables; el intervalo, no. Todo lo demás de esta página — el cono, la simultaneidad inclinada, los gemelos — cuelga de ese signo menos en <span class="formula">Δs² = Δt² − Δx²</span>: en un espacio, desviarse suma; en el espaciotiempo, desviarse resta.</p>
+  </section>
+
+</main>
+
+<footer>
+  <p>Laboratorio construido para aprender despacio: un gesto cada vez, y cada afirmación comprobable en el propio diagrama. Unidades: c = 1 (años y años luz).</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
