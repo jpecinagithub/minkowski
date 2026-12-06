@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Minkowski · Aprende la geometría del espaciotiempo</title>
 <meta name="description" content="Web app educativa e interactiva para entender los diagramas de Minkowski: sucesos, conos de luz, el intervalo invariante, la simultaneidad y la paradoja de los gemelos. Con sandbox y ejercicios autocorregidos.">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 
@@ -130,6 +130,36 @@
   </div>
 </div>
 
-<script src="app.js?v=3"></script>
+<!-- ============ CHATBOT KERVYN ============ -->
+<button id="chatFab" class="chat-fab" type="button" aria-label="Abrir el chat con el tutor">💬 Pregúntale a Kervyn</button>
+
+<div id="chatPanel" class="chat-panel" role="dialog" aria-label="Chat con el tutor del laboratorio">
+  <div class="chat-cabecera">
+    <div>
+      <strong>Pregúntale a Kervyn</strong>
+      <span class="chat-sub">Tutor del laboratorio · Kervyn-Pro</span>
+    </div>
+    <button id="chatCerrar" class="chat-cerrar" type="button" aria-label="Cerrar el chat">✕</button>
+  </div>
+  <div class="chat-chips">
+    <button class="chat-chip" type="button">¿Por qué el viajero envejece menos?</button>
+    <button class="chat-chip" type="button">Explícame el intervalo con un ejemplo</button>
+    <button class="chat-chip" type="button">¿Qué es un suceso?</button>
+  </div>
+  <div id="chatMensajes" class="chat-mensajes" aria-live="polite"></div>
+  <details class="chat-ajustes">
+    <summary>⚙ Ajustes del intermediario</summary>
+    <label>Dirección del intermediario (la clave de Kervyn vive en su servidor, nunca en esta página):
+      <input type="text" id="chatEndpoint" value="/api/kervyn" spellcheck="false">
+    </label>
+  </details>
+  <form id="chatForm" class="chat-form">
+    <input type="text" id="chatEntrada" placeholder="Escribe tu pregunta…" autocomplete="off" aria-label="Escribe tu pregunta">
+    <button type="submit">Enviar</button>
+  </form>
+</div>
+
+<script src="app.js?v=4"></script>
+<script src="chat.js?v=4"></script>
 </body>
 </html>
