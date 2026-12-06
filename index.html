@@ -71,7 +71,14 @@
                 <button data-beta="0.8">β = 0,8</button>
               </div>
               <p class="dato">Factor γ: <strong id="gammaValor">1,000</strong></p>
+            </div>
 
+            <div class="panel lectura" id="lectura" aria-live="polite">
+              <h3>Lectura de la pareja seleccionada</h3>
+              <div id="lecturaCuerpo"></div>
+            </div>
+
+            <div class="panel">
               <h3>Capas del dibujo</h3>
               <label class="capa"><input type="checkbox" id="capaEjes" checked> Ejes y rejilla de S′ (naranja)</label>
               <label class="capa"><input type="checkbox" id="capaCono" checked> Cono de luz del suceso seleccionado</label>
@@ -83,12 +90,7 @@
                 <button id="btnAnadir">Añadir suceso (clic en el papel)</button>
                 <button id="btnBorrar">Borrar el seleccionado</button>
               </div>
-              <p class="ayuda">Toca un suceso para seleccionarlo. La pareja seleccionada es la que se analiza debajo. Arrastra para mover.</p>
-            </div>
-
-            <div class="panel lectura" id="lectura" aria-live="polite">
-              <h3>Lectura de la pareja seleccionada</h3>
-              <div id="lecturaCuerpo"></div>
+              <p class="ayuda">Toca un suceso para seleccionarlo. La pareja seleccionada es la que se analiza arriba, en la lectura. Arrastra para mover.</p>
             </div>
           </div>
         </div>
