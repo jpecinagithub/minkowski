@@ -36,10 +36,12 @@ const LETRAS = "ABCDEFGH";
 const PALETAS = {
   dia:   { fondo: "#fffef9", rejilla: "#eee7d2", eje: "#9aa7ba", conoGuia: "#f0d98c",
            conoFill: "rgba(202,138,4,.10)", cono: "#ca8a04", texto: "#1a2332",
-           suave: "#5b6b82", anillo: "#1a2332", tick: "#ffffff", simultS: "#2563eb" },
+           suave: "#5b6b82", anillo: "#1a2332", tick: "#ffffff", simultS: "#2563eb",
+           ejeS: "#20304a", ejeP: "#ea580c" },
   noche: { fondo: "#12161f", rejilla: "#232b3a", eje: "#5b6b82", conoGuia: "#8a6d2f",
            conoFill: "rgba(224,169,46,.14)", cono: "#e0a92e", texto: "#e8ecf3",
-           suave: "#9aa7ba", anillo: "#e8ecf3", tick: "#12161f", simultS: "#6ea8ff" }
+           suave: "#9aa7ba", anillo: "#e8ecf3", tick: "#12161f", simultS: "#6ea8ff",
+           ejeS: "#d7e0ee", ejeP: "#ffa04d" }
 };
 let tema = "dia";
 try { if (localStorage.getItem("minkowski-tema") === "noche") tema = "noche"; } catch (e) {}
@@ -113,6 +115,20 @@ function recortar() {
   ctx.rect(MARGEN.izq, MARGEN.arr, anchoUtil(), altoUtil());
   ctx.clip();
 }
+/* Punta de flecha en el extremo (x, t) de un eje, apuntando en la dirección (dx, dt) */
+function puntaFlecha(x, t, dx, dt, color) {
+  const sx = anchoUtil() / (VISTA.xMax - VISTA.xMin);
+  const sy = altoUtil() / (VISTA.tMax - VISTA.tMin);
+  let vx = dx * sx, vy = -dt * sy;
+  const m = Math.hypot(vx, vy); vx /= m; vy /= m;
+  const L = 14, W = 6, cx = px(x), cy = py(t);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx - vx * L - vy * W, cy - vy * L + vx * W);
+  ctx.lineTo(cx - vx * L + vy * W, cy - vy * L - vx * W);
+  ctx.closePath(); ctx.fill();
+}
 
 function dibujar() {
   ctx.clearRect(0, 0, lienzo.width, lienzo.height);
@@ -147,13 +163,6 @@ function dibujar() {
       // x' = k  →  x = βt + k/γ
       linea(b * VISTA.tMin + k / g, VISTA.tMin, b * VISTA.tMax + k / g, VISTA.tMax);
     }
-    ctx.strokeStyle = "#ea580c"; ctx.lineWidth = 2;
-    // Eje t' : x = βt ; eje x' : t = βx
-    linea(b * VISTA.tMin, VISTA.tMin, b * VISTA.tMax, VISTA.tMax);
-    linea(VISTA.xMin, b * VISTA.xMin, VISTA.xMax, b * VISTA.xMax);
-    ctx.fillStyle = "#ea580c"; ctx.font = "bold 13px sans-serif";
-    ctx.fillText("t′", px(b * 11.4) + 4, py(11.4));
-    ctx.fillText("x′", px(8.6), py(b * 8.6) - 6);
   }
 
   const A = estado.sucesos[estado.sel[0]];
@@ -222,6 +231,27 @@ function dibujar() {
       ctx.fillText("«ahora» de S′ en B", px(VISTA.xMin) + 4, py(B.t + b * (VISTA.xMin - B.x)) - 4);
     }
   }
+
+  /* Ejes principales, gruesos y con flecha: primero S′ (naranja), luego S */
+  if (estado.capaEjes && estado.beta !== 0) {
+    const b = estado.beta;
+    ctx.strokeStyle = PAL.ejeP; ctx.lineWidth = 3.5; ctx.setLineDash([]);
+    linea(b * VISTA.tMin, VISTA.tMin, b * VISTA.tMax, VISTA.tMax);   // eje t′
+    linea(VISTA.xMin, b * VISTA.xMin, VISTA.xMax, b * VISTA.xMax);   // eje x′
+    puntaFlecha(b * VISTA.tMax, VISTA.tMax, b, 1, PAL.ejeP);
+    puntaFlecha(VISTA.xMax, b * VISTA.xMax, 1, b, PAL.ejeP);
+    ctx.fillStyle = PAL.ejeP; ctx.font = "bold 16px sans-serif";
+    ctx.fillText("t′", px(b * VISTA.tMax) + 8, py(VISTA.tMax) + 18);
+    ctx.fillText("x′", px(VISTA.xMax) - 22, py(b * VISTA.xMax) - 10);
+  }
+  ctx.strokeStyle = PAL.ejeS; ctx.lineWidth = 3; ctx.setLineDash([]);
+  linea(0, VISTA.tMin, 0, VISTA.tMax);
+  linea(VISTA.xMin, 0, VISTA.xMax, 0);
+  puntaFlecha(0, VISTA.tMax, 0, 1, PAL.ejeS);
+  puntaFlecha(VISTA.xMax, 0, 1, 0, PAL.ejeS);
+  ctx.fillStyle = PAL.ejeS; ctx.font = "bold 16px sans-serif";
+  ctx.fillText("t", px(0) + 9, py(VISTA.tMax) + 18);
+  ctx.fillText("x", px(VISTA.xMax) - 20, py(0) - 10);
 
   /* Caminos (líneas de mundo con marcas de tiempo propio) */
   for (const cam of estado.caminos) {
