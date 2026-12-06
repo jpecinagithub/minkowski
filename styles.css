@@ -255,6 +255,25 @@ body.noche .menu-item.activo{background:#232c3d}
   background:var(--acento); color:#fff; border:none; border-radius:9px;
   padding:9px 14px; font-weight:700; cursor:pointer;
 }
+/* ---------- Columna de parámetros compacta ---------- */
+.columna-der{gap:12px}
+.columna-der .panel{padding:12px 14px}
+.columna-der h3{font-size:.97rem; margin:11px 0 5px}
+.columna-der h3:first-child{margin-top:0}
+.columna-der .botonera{gap:6px; margin-bottom:7px}
+.columna-der .botonera button{padding:5px 9px; font-size:.85rem}
+.columna-der .control span{font-size:.9rem}
+.columna-der .control input[type="range"]{margin:2px 0}
+.columna-der .dato{margin:3px 0; font-size:.92rem}
+.columna-der .capa{font-size:.87rem; margin:2.5px 0; line-height:1.35}
+.columna-der .ayuda{font-size:.79rem; margin:5px 0 0; line-height:1.4}
+.columna-der .lectura{font-size:.9rem}
+.columna-der .lectura table{font-size:.87rem}
+.columna-der .lectura td, .columna-der .lectura th{padding:3px 6px}
+.columna-der .lectura p{margin:5px 0; line-height:1.45}
+.columna-der .lectura h4{margin:9px 0 4px; font-size:.92rem}
+.columna-der .veredicto{padding:7px 9px; font-size:.87rem; margin-top:7px; line-height:1.45}
+.columna-der .caminos li, .columna-der .lectura li{margin:2px 0}
 body.noche .chat-cabecera{background:#232c3d}
 body.noche .chat-chip{background:#232c3d; border-color:#33405c}
 body.noche .chat-msg.bot{background:#242f42}
