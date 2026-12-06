@@ -271,7 +271,14 @@ function dibujar() {
       ctx.strokeStyle = PAL.anillo; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.arc(px(A.x), py(tInt), 5.5, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = "#16a34a"; ctx.font = "bold 12.5px sans-serif";
-      ctx.fillText(`√Δs² = ${fmt(Math.sqrt(s2))}`, px(A.x) + 9, py(tInt) + 4);
+      if (Math.abs(dx) < 2.4 && dx !== 0) {
+        // B está cerca del eje: el rótulo va al lado contrario para no pisar el de B
+        ctx.textAlign = dx > 0 ? "right" : "left";
+        ctx.fillText(`√Δs² = ${fmt(Math.sqrt(s2))}`, px(A.x) + (dx > 0 ? -9 : 9), py(tInt) + 4);
+        ctx.textAlign = "left";
+      } else {
+        ctx.fillText(`√Δs² = ${fmt(Math.sqrt(s2))}`, px(A.x) + 9, py(tInt) + 4);
+      }
     }
   }
 
